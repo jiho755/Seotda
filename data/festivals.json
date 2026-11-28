@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T10:14:59+09:00",
+ "updated": "2026-11-29T08:27:51+09:00",
  "source": "한국관광공사 TourAPI",
  "items": [
   {"id": "3481597", "title": "페인터즈", "start": "2022-11-01", "end": "2026-12-31", "addr": "서울특별시 중구 정동길 3 (정동) 경향신문사 1층", "sido": "서울", "image": "https://tong.visitkorea.or.kr/cms/resource/01/4060301_image2_1.png", "tel": "02-766-7848", "mapx": 126.969976113229, "mapy": 37.5681732680976},
@@ -30,7 +30,6 @@
   {"id": "4144229", "title": "MATERIALISM｜비야케 잉겔스 그룹 기획 전시", "start": "2026-11-07", "end": "2027-02-28", "addr": "서울특별시 중구 세종대로 119 (태평로1가)", "sido": "서울", "image": "https://tong.visitkorea.or.kr/cms/resource/31/4144231_image2_1.jpg", "tel": "070-7178-5840", "mapx": 126.9767024196, "mapy": 37.5668837502},
   {"id": "4115275", "title": "쿼드, 연극의 질문들：〈화염〉", "start": "2026-11-14", "end": "2026-12-06", "addr": "서울특별시 종로구 동숭길 122 (동숭동)", "sido": "서울", "image": "https://tong.visitkorea.or.kr/cms/resource/01/4115301_image2_1.png", "tel": "1577-0369", "mapx": 127.0037166586, "mapy": 37.5836990003},
   {"id": "4101384", "title": "20세기 사진 거장전 - 빛, 시간을 멈추다", "start": "2026-11-20", "end": "2027-03-28", "addr": "서울특별시 중구 세종대로21길 30 (태평로1가)", "sido": "서울", "image": "https://tong.visitkorea.or.kr/cms/resource/61/4103061_image2_1.jpg", "tel": "02-724-6319", "mapx": 126.9758957396, "mapy": 37.5678450409},
-  {"id": "2853386", "title": "2026 단단단페스티벌", "start": "2026-11-26", "end": "2026-11-28", "addr": "강원특별자치도 강릉시 단오장길 1 (노암동)", "sido": "강원", "image": "https://tong.visitkorea.or.kr/cms/resource/82/4124982_image2_1.jpg", "tel": "033-641-1593", "mapx": 128.8950411936, "mapy": 37.7482018271},
   {"id": "3396705", "title": "울산문화박람회", "start": "2026-11-26", "end": "2026-11-29", "addr": "울산광역시 울주군 삼남읍 울산역로 255", "sido": "울산", "image": "https://tong.visitkorea.or.kr/cms/resource/24/4144124_image2_1.jpg", "tel": "052-255-1946", "mapx": 129.1316552505, "mapy": 35.5556181512},
   {"id": "3437916", "title": "크리스마스 빌리지 부산 2026", "start": "2026-11-26", "end": "2026-12-25", "addr": "부산광역시 해운대구 수영강변대로 120 (우동)", "sido": "부산", "image": "https://tong.visitkorea.or.kr/cms/resource/49/4130849_image2_1.png", "tel": "070-4680-1718", "mapx": 129.1270422473, "mapy": 35.1709631305},
   {"id": "4111479", "title": "제3회 추도 섬 영화제", "start": "2026-11-27", "end": "2026-11-29", "addr": "경상남도 통영시 산양읍", "sido": "경남", "image": "https://tong.visitkorea.or.kr/cms/resource/10/4163310_image2_1.png", "tel": "051-790-9433", "mapx": 128.2954572699, "mapy": 34.7561870967},
