@@ -131,7 +131,7 @@ function start(){const names={},seen={};let dup='';for(let i=1;i<=st.n;i++){cons
 if(dup){$('err').textContent='닉네임이 겹쳐요: '+dup+'. 다르게 적어 주세요.';return;}
 st.names=names;again();}
 function again(){st.cb=false;st.order=Array.from({length:st.n},(_,j)=>j+1);st.note='';deal(st.order);st.k=0;st.ph='turn';op(0,false);op(1,false);draw();}
-function back(){if(st.ph=='result'){goSetup();return;}st.cb=true;draw();}
+function back(){goSetup();}
 function cancelBack(){st.cb=false;draw();}
 function goSetup(){st.cb=false;op(0,false);op(1,false);st.ph='setup';draw();}
 function peek(){if(st.cb)return;const i=st.order[st.k];op(0,true);st.ph=st.swapped[i]<MAXSWAP?'decide':'ready';draw();}
