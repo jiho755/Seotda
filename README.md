@@ -9,8 +9,8 @@
 
 ## 다운로드
 
-- 안드로이드 APK: https://github.com/jiho755/cheolttara/releases/tag/seotda-apk-latest
-- 웹 버전: https://jiho755.github.io/cheolttara/
+- 안드로이드 APK: https://github.com/jiho755/Seotda/releases/tag/seotda-apk-latest
+- 웹 버전: https://jiho755.github.io/Seotda/
 
 ## 카드 이미지 출처
 
