@@ -5,15 +5,15 @@ plugins {
 def appVersionCode = (System.getenv('VERSION_CODE') ?: '1').toInteger()
 
 android {
-    namespace 'io.github.jiho755.cheolttara'
+    namespace 'io.github.jiho755.seotda'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'io.github.jiho755.cheolttara'
+        applicationId 'io.github.jiho755.seotda'
         minSdk 24
         targetSdk 34
         versionCode appVersionCode
-        versionName '2.0.' + appVersionCode
+        versionName '1.0.' + appVersionCode
     }
 
     signingConfigs {
@@ -38,8 +38,28 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    sourceSets {
+        main {
+            assets.srcDirs += "$buildDir/generated/webassets"
+        }
+    }
+
     lint {
         checkReleaseBuilds false
         abortOnError false
     }
+}
+
+def webRoot = rootProject.projectDir.parentFile
+
+tasks.register('copyWebAssets', Copy) {
+    from(webRoot) {
+        include 'index.html'
+        include 'cards/**'
+    }
+    into layout.buildDirectory.dir('generated/webassets')
+}
+
+tasks.named('preBuild') {
+    dependsOn 'copyWebAssets'
 }
