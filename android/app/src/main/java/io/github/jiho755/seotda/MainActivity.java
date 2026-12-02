@@ -25,7 +25,18 @@ public class MainActivity extends Activity {
     private static final String REMOTE_URL = "https://jiho755.github.io/Seotda/";
     private static final String LOCAL_URL = "file:///android_asset/index.html";
     private static final String LOCAL_PREFIX = "file:///android_asset/";
+    private static final String REMOTE_HOST = "jiho755.github.io";
     private static final long TIMEOUT_MS = 6000;
+
+    private static boolean isRemote(String url) {
+        if (url == null) return false;
+        try {
+            Uri u = Uri.parse(url);
+            return "https".equalsIgnoreCase(u.getScheme()) && REMOTE_HOST.equalsIgnoreCase(u.getHost());
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
     private WebView webView;
     private boolean fellBack = false;
@@ -86,8 +97,15 @@ public class MainActivity extends Activity {
 
     private class AppClient extends WebViewClient {
         @Override
+        public void onPageCommitVisible(WebView view, String url) {
+            if (isRemote(url)) {
+                handler.removeCallbacks(timeoutRunnable);
+            }
+        }
+
+        @Override
         public void onPageFinished(WebView view, String url) {
-            if (url != null && url.startsWith(REMOTE_URL)) {
+            if (isRemote(url)) {
                 handler.removeCallbacks(timeoutRunnable);
             }
         }
@@ -102,7 +120,7 @@ public class MainActivity extends Activity {
         @SuppressWarnings("deprecation")
         @Override
         public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
-            if (Build.VERSION.SDK_INT < 23 && failingUrl != null && failingUrl.equals(REMOTE_URL)) {
+            if (Build.VERSION.SDK_INT < 23 && isRemote(failingUrl)) {
                 fallbackToLocal();
             }
         }
@@ -127,7 +145,7 @@ public class MainActivity extends Activity {
         }
 
         private boolean allowInApp(String url, Context ctx) {
-            if (url.startsWith(REMOTE_URL) || url.startsWith(LOCAL_PREFIX)) {
+            if (isRemote(url) || url.startsWith(LOCAL_PREFIX)) {
                 return true;
             }
             try {
