@@ -47,7 +47,7 @@ input:focus{outline:2px solid #85B7EB;outline-offset:0}
       <div class="cd" id="c0"><div class="in"><div class="b" id="b0"></div><div class="f" id="f0"></div></div></div>
       <div class="cd" id="c1"><div class="in"><div class="b" id="b1"></div><div class="f" id="f1"></div></div></div>
     </div>
-    <div id="tw" style="display:none;text-align:center;margin:12px 0"><div id="tn" style="font-size:56px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2">0.00</div><div id="tt" style="font-size:13px;color:var(--text-secondary)"></div></div>
+    <div id="tw" style="display:none;text-align:center;margin:8px 0"><svg id="sw" viewBox="0 0 200 224" width="190" height="213" aria-hidden="true" style="display:block;margin:0 auto 4px"></svg><div id="tn" style="font-size:44px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2">0.00</div><div id="tt" style="font-size:13px;color:var(--text-secondary)"></div></div>
     <div id="res"></div>
     <div id="acts" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"></div>
   </div>
@@ -134,9 +134,9 @@ else if(ph=='decide'){T.textContent=nm(i)+' 차례';S.textContent='새 패는 �
 else if(ph=='ready'){T.textContent=nm(i)+' 차례';S.textContent='새 패라 바꿀 수 없어요. 이 패로 확정이에요.';A.innerHTML=B('패 까기','flip()',1);}
 else if(ph=='shown'){T.textContent=nm(i)+' 패 확정';S.innerHTML='<span style="font-size:22px;font-weight:600;color:var(--text-primary)">'+base(...st.hands[i]).t+'</span>';A.innerHTML=B(st.k==st.order.length-1?'결과 보기':'다음 사람','next()',1);}
 else if(ph=='tturn'||ph=='trun'||ph=='tshown'){area.style.display='none';$('tw').style.display='block';$('tt').textContent='목표 '+st.tgt.toFixed(2)+'초';
-if(ph=='tturn'){T.textContent=nm(i)+' 차례';S.textContent='폰을 받고 준비되면 시작을 누르세요.';$('tn').textContent='0.00';A.innerHTML=PB('시작','tstart()');}
-else if(ph=='trun'){T.textContent=nm(i)+' 차례';S.textContent='딱 '+st.tgt+'초라고 느낄 때 멈추세요.';$('tn').textContent=st.hide=='blind'?'?.??':'0.00';A.innerHTML=PB('멈춤!','tstop()');st.raf=requestAnimationFrame(tick);}
-else{T.textContent=nm(i)+' 기록';$('tn').textContent=st.t[i].toFixed(2)+'초';S.innerHTML='<span style="font-size:22px;font-weight:600;color:var(--text-primary)">'+fd(st.t[i])+'</span>';A.innerHTML=B(st.k==st.order.length-1?'결과 보기':'다음 사람','next()',1);}}
+swBuild();if(ph=='tturn'){swSet(0,true);T.textContent=nm(i)+' 차례';S.textContent='폰을 받고 준비되면 시작을 누르세요.';$('tn').textContent='0.00';A.innerHTML=PB('시작','tstart()');}
+else if(ph=='trun'){T.textContent=nm(i)+' 차례';S.textContent='딱 '+st.tgt+'초라고 느낄 때 멈추세요.';$('tn').textContent=st.hide=='blind'?'?.??':'0.00';A.innerHTML=PB('멈춤!','tstop()');swSet(0,tvis(0));st.raf=requestAnimationFrame(tick);}
+else{swSet(st.t[i],true);T.textContent=nm(i)+' 기록';$('tn').textContent=st.t[i].toFixed(2)+'초';S.innerHTML='<span style="font-size:22px;font-weight:600;color:var(--text-primary)">'+fd(st.t[i])+'</span>';A.innerHTML=B(st.k==st.order.length-1?'결과 보기':'다음 사람','next()',1);}}
 else if(ph=='result'&&st.game=='timing'){area.style.display='none';const r=st.res=tres();T.textContent=r.re?'재경기':nm(r.lo)+'님 계산대 앞으로';S.textContent=r.why||'목표에서 가장 멀었던 사람이 냅니다.';
 let h='';st.order.slice().sort((a,b)=>r.E[a]-r.E[b]).forEach(p=>{const lose=r.lo==p,re=r.re&&r.re.includes(p);h+='<div class="row"><span>'+nm(p)+' · '+st.t[p].toFixed(2)+'초 · <span style="font-weight:600">'+fd(st.t[p])+'</span></span><span style="flex-shrink:0;font-size:12px;padding:3px 10px;border-radius:var(--radius);background:'+(lose?'var(--bg-danger)':re?'var(--bg-warning)':'var(--bg-success)')+';color:'+(lose?'var(--text-danger)':re?'var(--text-warning)':'var(--text-success)')+'">'+(lose?'당첨':re?'재경기':'면제')+'</span></div>';});
 $('res').innerHTML=h;A.innerHTML=r.re?B('재경기','rematch()',1):B('같은 멤버로 새 판','again()',1);}
@@ -157,7 +157,13 @@ const fd=t=>{const d=Math.round(t*100)-st.tgt*100;return(d<0?'−':'+')+(Math.ab
 function tres(){const ids=st.order,E={};ids.forEach(i=>E[i]=Math.abs(Math.round(st.t[i]*100)-st.tgt*100));const mx=Math.max(...ids.map(i=>E[i])),lo=ids.filter(i=>E[i]==mx);
 return lo.length>1?{re:lo,E,why:'꼴찌 동점 ('+lo.map(nm).join(', ')+') — 동점자끼리 재경기'}:{lo:lo[0],E};}
 function tvis(e){return st.hide=='show'||(st.hide=='fade'&&e<Math.min(3,st.tgt/2));}
-function tick(){if(st.ph!='trun')return;const e=(performance.now()-st.t0)/1000;$('tn').textContent=tvis(e)?e.toFixed(2):'?.??';st.raf=requestAnimationFrame(tick);}
+function swBuild(){const g=st.tgt,P='var(--text-primary)',Q='var(--text-secondary)',R='#A32D2D',cx=100,cy=122;let h='<rect x="92" y="4" width="16" height="12" rx="3" fill="'+P+'"/><rect x="84" y="0" width="32" height="8" rx="4" fill="'+P+'"/><rect x="157" y="24" width="12" height="20" rx="3" fill="'+P+'" transform="rotate(45 163 34)"/><circle cx="100" cy="122" r="92" fill="var(--surface-2)" stroke="'+P+'" stroke-width="6"/>';
+const tk=(a,r1,r2,c,w,k)=>{const d=a*Math.PI/180,sn=Math.sin(d),co=-Math.cos(d);return '<line class="'+k+'" x1="'+(cx+r1*sn).toFixed(2)+'" y1="'+(cy+r1*co).toFixed(2)+'" x2="'+(cx+r2*sn).toFixed(2)+'" y2="'+(cy+r2*co).toFixed(2)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';};
+for(let j=0;j<g;j++){const a=j*360/g;if(g<=10)for(let m=1;m<5;m++)h+=tk(a+m*360/g/5,80,74,Q,1.5,'swmin');h+=j?tk(a,80,68,Q,3,'swmaj'):tk(a,80,62,R,5,'swmaj swtop');}
+h+='<text x="100" y="160" font-size="12" fill="'+Q+'" text-anchor="middle">목표 '+g+'초</text><g id="swh"><line x1="100" y1="122" x2="100" y2="48" stroke="'+R+'" stroke-width="4" stroke-linecap="round"/><line x1="100" y1="122" x2="100" y2="136" stroke="'+R+'" stroke-width="4" stroke-linecap="round"/></g><circle cx="100" cy="122" r="7" fill="'+P+'"/><circle cx="100" cy="122" r="3" fill="'+R+'"/><text id="swq" x="100" y="132" font-size="44" font-weight="600" fill="'+Q+'" text-anchor="middle" style="display:none">?</text>';
+$('sw').innerHTML=h;}
+function swSet(e,v){const h=$('swh'),q=$('swq');if(!h)return;h.setAttribute('transform','rotate('+(e/st.tgt*360).toFixed(2)+' 100 122)');h.style.display=v?'':'none';q.style.display=v?'none':'';}
+function tick(){if(st.ph!='trun')return;const e=(performance.now()-st.t0)/1000;swSet(e,tvis(e));$('tn').textContent=tvis(e)?e.toFixed(2):'?.??';st.raf=requestAnimationFrame(tick);}
 function tstart(){if(st.ph!='tturn')return;st.t0=performance.now();st.ph='trun';draw();}
 function tstop(){if(st.ph!='trun')return;const e=(performance.now()-st.t0)/1000;st.t[st.order[st.k]]=e;st.ph='tshown';st.lock=performance.now()+500;draw();}
 document.addEventListener('keydown',e=>{if(e.repeat||st.info||(e.key!='Enter'&&e.key!=' '))return;const g=e.target,n=g&&g.tagName;if(n=='INPUT'||(n=='BUTTON'&&g.id!='tb'))return;if(st.ph=='tturn'){e.preventDefault();tstart();}else if(st.ph=='trun'){e.preventDefault();tstop();}});
