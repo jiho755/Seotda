@@ -52,7 +52,7 @@ input:focus{outline:2px solid #85B7EB;outline-offset:0}
     <div id="acts" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"></div>
   </div>
   <div id="info"></div>
-  <p style="font-size:11px;color:var(--text-muted);text-align:center;margin:16px 0 0">화투 그림: Louie Mantia 원작, dotty-dev 색 보정 · CC BY-SA 4.0</p>
+  <p id="cr" style="font-size:11px;color:var(--text-muted);text-align:center;margin:16px 0 0">화투 그림: Louie Mantia 원작, dotty-dev 색 보정 · CC BY-SA 4.0</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -124,7 +124,7 @@ function lb(t,m){return '<div style="font-size:13px;color:var(--text-secondary);
 function setupForm(){const tm=st.game=='timing';let h=(tm?lb('목표 시간')+opts([[5,'5초'],[7,'7초'],[10,'10초'],[15,'15초']],st.tgt,'setT')+lb('숫자 표시')+opts([['show','계속 보기'],['fade','잠깐 보고 숨김'],['blind','처음부터 숨김']],st.hide,'setH',1):'')+lb('인원')+'<div style="display:flex;gap:8px;margin-bottom:16px">'+[2,3,4,5].map(v=>'<button onclick="setN('+v+')" style="flex:1'+(v==st.n?';background:var(--fill-primary);color:var(--on-primary);border-color:transparent':'')+'">'+v+'명</button>').join('')+'</div><div style="font-size:13px;color:var(--text-secondary);margin-bottom:2px">닉네임 <span style="color:var(--text-muted)">(순서대로 진행해요)</span></div>';
 for(let i=1;i<=st.n;i++)h+='<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="font-size:13px;color:var(--text-secondary);min-width:30px">'+i+'번</span><input id="nm'+i+'" maxlength="8" placeholder="비우면 '+i+'번" value="'+clean(st.draft[i])+'" oninput="st.draft['+i+']=this.value;$(\'err\').textContent=\'\'" style="flex:1;min-width:0"></div>';
 return h+'<div id="err" style="font-size:13px;color:var(--text-danger);min-height:20px;text-align:center;margin-top:4px"></div>';}
-function draw(){const A=$('acts'),T=$('title'),S=$('sub'),area=$('area');$('chips').innerHTML=chips();$('res').innerHTML='';area.style.display='flex';area.style.visibility='visible';cancelAnimationFrame(st.raf);$('tw').style.display='none';ial();const ph=st.ph;
+function draw(){const A=$('acts'),T=$('title'),S=$('sub'),area=$('area');$('chips').innerHTML=chips();$('res').innerHTML='';area.style.display='flex';area.style.visibility='visible';cancelAnimationFrame(st.raf);$('tw').style.display='none';ial();const ph=st.ph;$('cr').style.display=(st.game=='timing'&&ph!='home')?'none':'block';
 const home=ph=='home';$('ib').style.display=home?'none':'flex';$('bb').style.display=home?'none':'flex';$('bbl').textContent=ph=='setup'?'게임 선택':'게임 설정';$('chips').style.display=home?'none':'flex';$('chips').style.marginTop=ph=='setup'?'0':'44px';
 if(home){T.textContent='나도쏠래';S.textContent='어떤 게임으로 정할까요?';area.style.display='none';$('res').innerHTML=homeHTML();A.innerHTML='';return;}
 if(ph=='setup'){const tm=st.game=='timing';T.textContent=tm?st.tgt+'초 맞히기':'섯다 내기';S.textContent=tm?'목표 시간에 가장 가깝게 멈춰 보세요. 인원과 닉네임을 정하고 시작하세요.':'인원과 닉네임을 정하고 시작하세요.';area.style.display='none';$('res').innerHTML=setupForm();A.innerHTML=B('시작','start()',1);return;}
