@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F3F1EC">
-<title>섯다 내기</title>
+<title>나도 쏠래</title>
 <style>
 :root{
   --page:#F3F1EC;--bg-neutral:#E9E6DF;--surface-2:#FFFFFF;
@@ -126,7 +126,7 @@ for(let i=1;i<=st.n;i++)h+='<div style="display:flex;align-items:center;gap:10px
 return h+'<div id="err" style="font-size:13px;color:var(--text-danger);min-height:20px;text-align:center;margin-top:4px"></div>';}
 function draw(){const A=$('acts'),T=$('title'),S=$('sub'),area=$('area');$('chips').innerHTML=chips();$('res').innerHTML='';area.style.display='flex';area.style.visibility='visible';cancelAnimationFrame(st.raf);$('tw').style.display='none';ial();const ph=st.ph;
 const home=ph=='home';$('ib').style.display=home?'none':'flex';$('bb').style.display=home?'none':'flex';$('bbl').textContent=ph=='setup'?'게임 선택':'게임 설정';$('chips').style.display=home?'none':'flex';$('chips').style.marginTop=ph=='setup'?'0':'44px';
-if(home){T.textContent='오늘의 내기';S.textContent='어떤 게임으로 정할까요?';area.style.display='none';$('res').innerHTML=homeHTML();A.innerHTML='';return;}
+if(home){T.textContent='나도 쏠래';S.textContent='어떤 게임으로 정할까요?';area.style.display='none';$('res').innerHTML=homeHTML();A.innerHTML='';return;}
 if(ph=='setup'){const tm=st.game=='timing';T.textContent=tm?st.tgt+'초 맞히기':'섯다 내기';S.textContent=tm?'목표 시간에 가장 가깝게 멈춰 보세요. 인원과 닉네임을 정하고 시작하세요.':'인원과 닉네임을 정하고 시작하세요.';area.style.display='none';$('res').innerHTML=setupForm();A.innerHTML=B('시작','start()',1);return;}
 const i=st.order[st.k];
 if(ph=='turn'){setFaces(st.hands[i]);T.textContent=nm(i)+' 차례';S.textContent=st.note||'첫 장을 먼저 확인하세요.';A.innerHTML=B('첫 장 보기','peek()',1);}
