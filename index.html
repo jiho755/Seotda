@@ -261,7 +261,7 @@ function bupd(){const e=$('bin');if(!e)return;e.textContent=st.inp||'—';e.styl
 function bdraw(ph){const T=$('title'),S=$('sub'),A=$('acts'),i=st.order[st.k];A.innerHTML='';
 if(ph=='bturn'){T.textContent=nm(i)+' 차례';S.innerHTML=(st.note||'숫자를 눌러 부르세요.')+(st.lo==st.hi?'<br>남은 숫자는 하나뿐이에요.':'');st.err='';
 $('res').innerHTML='<div style="text-align:center;font-size:36px;font-weight:600;font-variant-numeric:tabular-nums;margin:4px 0 10px" id="brg">'+st.lo+' ~ '+st.hi+'</div><div id="bin" style="margin:0 auto;width:180px;height:64px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;font-size:40px;font-weight:600;font-variant-numeric:tabular-nums"></div><div id="berr" style="font-size:13px;color:var(--text-danger);min-height:20px;text-align:center;margin:6px 0"></div>'+bkeys();bupd();}
-else{T.textContent='펑!';S.textContent=nm(i)+'님이 폭탄 숫자 '+st.bomb+'을(를) 불렀어요!';let p='';for(let j=0;j<16;j++){const a=j*Math.PI/8,r=j%2?52:90;p+=(100+r*Math.sin(a)).toFixed(1)+','+(100-r*Math.cos(a)).toFixed(1)+' ';}let q='';for(let j=0;j<16;j++){const a=j*Math.PI/8,r=j%2?32:62;q+=(100+r*Math.sin(a)).toFixed(1)+','+(100-r*Math.cos(a)).toFixed(1)+' ';}
+else{T.textContent='펑!';S.textContent=nm(i)+'님이 폭탄 숫자 '+st.bomb+(numBat(st.bomb)?'을':'를')+' 불렀어요!';let p='';for(let j=0;j<16;j++){const a=j*Math.PI/8,r=j%2?52:90;p+=(100+r*Math.sin(a)).toFixed(1)+','+(100-r*Math.cos(a)).toFixed(1)+' ';}let q='';for(let j=0;j<16;j++){const a=j*Math.PI/8,r=j%2?32:62;q+=(100+r*Math.sin(a)).toFixed(1)+','+(100-r*Math.cos(a)).toFixed(1)+' ';}
 $('res').innerHTML='<svg viewBox="0 0 200 200" width="200" height="200" style="display:block;margin:8px auto" role="img" aria-label="폭탄이 터졌어요"><polygon points="'+p+'" fill="#EF9F27"/><polygon points="'+q+'" fill="#A32D2D"/><text x="100" y="116" font-size="42" font-weight="600" fill="#FFFFFF" text-anchor="middle">펑!</text></svg>';A.innerHTML=B('결과 보기','bshow()',1);}}
 function bkey(k){if(st.ph!='bturn')return;st.err='';if(k=='D')st.inp=st.inp.slice(0,-1);else if(k=='OK'){bok();return;}else if(st.inp.length<3||st.inp=='0')st.inp=(st.inp=='0'?'':st.inp)+k;if(st.inp.length>3)st.inp=st.inp.slice(0,3);bupd();}
 function bok(){if(st.ph!='bturn')return;if(!st.inp){st.err='숫자를 눌러 주세요.';bupd();return;}const v=+st.inp;if(v<st.lo||v>st.hi){st.err=st.lo+'~'+st.hi+' 사이에서 골라 주세요.';bupd();return;}
@@ -269,7 +269,8 @@ const i=st.order[st.k];st.bl[i]=v;st.inp='';
 if(v==st.bomb){st.hist.push({p:i,v,r:'펑'});st.ph='bboom';draw();return;}
 const r=v<st.bomb?'업':'다운';if(v<st.bomb)st.lo=v+1;else st.hi=v-1;st.hist.push({p:i,v,r});st.note='직전: '+nm(i)+' '+v+' → '+r+'!';st.k=(st.k+1)%st.order.length;draw();}
 function bshow(){if(st.ph!='bboom')return;st.loser=st.hist[st.hist.length-1].p;st.ph='result';draw();}
-function bres(){$('title').textContent=nm(st.loser)+'님 계산대 앞으로';$('sub').textContent='폭탄 숫자는 '+st.bomb+'이었어요.';
+function numBat(n){return n%10==0||![2,4,5,9].includes(n%10);}
+function bres(){$('title').textContent=nm(st.loser)+'님 계산대 앞으로';$('sub').textContent='폭탄 숫자는 '+st.bomb+(numBat(st.bomb)?'이었어요.':'였어요.');
 $('res').innerHTML=st.hist.map((h,x)=>'<div class="row"><span>'+(x+1)+'. '+nm(h.p)+' · <span style="font-weight:600">'+h.v+'</span></span>'+(x==st.hist.length-1?'<span style="flex-shrink:0;font-size:12px;padding:3px 10px;border-radius:var(--radius);background:var(--bg-danger);color:var(--text-danger)">당첨</span>':'<span style="font-size:12px;color:var(--text-secondary)">'+h.r+'</span>')+'</div>').join('');$('acts').innerHTML=B('같은 멤버로 새 판','again()',1);}
 /* ---- 주사위 대결 ---- */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -293,7 +294,7 @@ else{T.textContent=nm(i)+' 패 확정';S.textContent=st.k==st.order.length-1?'�
 function dhold(j){if(st.ph!='drolled')return;st.hold[j]=st.hold[j]?0:1;draw();}
 function dr(){return 1+Math.floor(Math.random()*6);}
 function droll(){const ph=st.ph;if(ph!='dturn'&&ph!='drolled')return;const re=ph=='drolled';
-if(re&&st.hold.every(x=>x)){$('derr').textContent='다시 굴릴 주사위를 하나 이상 남겨 두세요.';return;}
+if(re&&st.hold.every(x=>x)){$('derr').textContent='모두 고정했어요. 다시 굴릴 주사위를 하나 이상 풀어 주세요.';return;}
 const idx=[0,1,2].filter(j=>!re||!st.hold[j]),fin=idx.map(dr);st.ph='droll';st.ri=idx;draw();let n=0;
 const tk=()=>{clearTimeout(st.rt);st.rt=setTimeout(()=>{if(st.ph!='droll')return;n++;if(n<10){idx.forEach(j=>{st.an=(st.an*75+74)%65537;st.dice[j]=1+st.an%6;});draw();tk();return;}
 st.rt=0;idx.forEach((j,x)=>st.dice[j]=fin[x]);st.ri=[];if(re)dfinal();else st.ph='drolled';draw();},70);};tk();}
