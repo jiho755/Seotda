@@ -76,7 +76,7 @@ function N(c,t,dur,out,o){const s=c.createBufferSource();s.buffer=nb(c);const f=
 function O(c,t,dur,out,o){const s=c.createOscillator();s.type=o.type||'sine';s.frequency.setValueAtTime(o.f0,t);if(o.f1)s.frequency.exponentialRampToValueAtTime(o.f1,t+dur);s.connect(env(c,t,dur,o.a||0.004,o.g,out));s.start(t);s.stop(t+dur+0.03);}
 /* 각 소리는 (context, 시작 시각, 출력 노드, ...옵션) 형태 — 오프라인 렌더에도 그대로 써요 */
 const B={
-whoosh:(c,t,o)=>N(c,t,.22,o,{f0:600,f1:3000,q:1.2,a:.025,g:1.6}),
+whoosh:(c,t,o)=>N(c,t,.34,o,{f0:500,f1:3400,q:1.0,a:.05,g:2.4}),
 shuffle:(c,t,o)=>[0,.09,.18,.27].forEach((d,i)=>N(c,t+d,.045,o,{f0:3200+i*300,q:.9,a:.004,g:.9})),
 tick:(c,t,o)=>N(c,t,.018,o,{f0:2200,q:2,a:.002,g:.9}),
 tap:(c,t,o)=>O(c,t,.035,o,{f0:2400,a:.003,g:.22}),
@@ -90,14 +90,15 @@ thunk:(c,t,o)=>{O(c,t,.12,o,{f0:140,f1:50,a:.004,g:.9});N(c,t,.05,o,{type:'lowpa
 ching:(c,t,o)=>{[0,.09].forEach(d=>{O(c,t+d,.07,o,{f0:2400,a:.002,g:.28});O(c,t+d,.06,o,{f0:3100,a:.002,g:.22});});O(c,t+.18,.5,o,{f0:1300,a:.004,g:.4});O(c,t+.18,.35,o,{f0:2600,a:.004,g:.16});O(c,t+.18,.2,o,{f0:3900,a:.004,g:.08});},
 fanfare:(c,t,o)=>[523,659,784].forEach((f,i)=>{const d=i==2?.25:.11;O(c,t+i*.1,d,o,{type:'square',f0:f,a:.005,g:.14});O(c,t+i*.1,d,o,{type:'triangle',f0:f,a:.005,g:.3});})
 };
+function chain(c){const g=c.createGain();g.gain.value=1.1;const k=c.createDynamicsCompressor();k.threshold.value=-14;k.knee.value=8;k.ratio.value=6;k.attack.value=.003;k.release.value=.18;const out=c.createGain();out.gain.value=1.0;g.connect(k);k.connect(out);out.connect(c.destination);return g;}
 let ctx=null,master=null,dead=false;const api={log:[],args:[]};
-function get(){if(dead)return null;if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){dead=true;return null;}ctx=new AC();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);}return ctx;}
+function get(){if(dead)return null;if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){dead=true;return null;}ctx=new AC();master=chain(ctx);}return ctx;}
 function wake(){try{const c=get();if(c&&c.state!='running'&&c.resume)Promise.resolve(c.resume()).catch(()=>{});}catch(e){}}
 function play(n,a){if(!PREF.sound)return;api.log.push(n);api.args.push(a);try{const c=get();if(!c)return;wake();B[n](c,c.currentTime+0.01,master,...a);}catch(e){}}
 Object.keys(B).forEach(n=>{api[n]=(...a)=>play(n,a);});
 api.unlock=()=>{if(PREF.sound)wake();};
-api.renderAll=(sr)=>{sr=sr||44100;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const seq=[['whoosh',.3],['shuffle',.4],['beep',.2,[880]],['beep',.2,[660]],['up',.25],['down',.25],['rattle',.7],['clack',.1],['thunk',.2],['boom',.7],['fanfare',.45],['ching',.8]];
-let T=.2;seq.forEach(x=>{T+=x[1]+.4;});const c=new OC(1,Math.ceil(T*sr),sr),m=c.createGain();m.gain.value=.5;m.connect(c.destination);let t=.2;seq.forEach(x=>{B[x[0]](c,t,m,...(x[2]||[]));t+=x[1]+.4;});return c.startRendering().then(b=>({sr,data:b.getChannelData(0)}));};
+api.renderAll=(sr)=>{sr=sr||44100;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const seq=[['whoosh',.4],['shuffle',.4],['beep',.2,[880]],['beep',.2,[660]],['up',.25],['down',.25],['rattle',.7],['clack',.1],['thunk',.2],['boom',.7],['fanfare',.45],['ching',.8]];
+let T=.2;seq.forEach(x=>{T+=x[1]+.4;});const c=new OC(1,Math.ceil(T*sr),sr),m=chain(c);let t=.2;seq.forEach(x=>{B[x[0]](c,t,m,...(x[2]||[]));t+=x[1]+.4;});return c.startRendering().then(b=>({sr,data:b.getChannelData(0)}));};
 ['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>api.unlock(),{passive:true,capture:true}));
 return api;})();
 const MAXSWAP=1,IMG='cards/Hanafuda_';
