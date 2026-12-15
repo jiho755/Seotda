@@ -95,10 +95,12 @@ fanfare:(c,t,o)=>[523,659,784].forEach((f,i)=>{const d=i==2?.25:.11;O(c,t+i*.1,d
 function chain(c){const g=c.createGain();g.gain.value=1.1;const k=c.createDynamicsCompressor();k.threshold.value=-14;k.knee.value=8;k.ratio.value=6;k.attack.value=.003;k.release.value=.18;const out=c.createGain();out.gain.value=1.0;g.connect(k);k.connect(out);out.connect(c.destination);return g;}
 let ctx=null,master=null,dead=false;const api={log:[],args:[]};
 function get(){if(dead)return null;if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){dead=true;return null;}ctx=new AC();master=chain(ctx);}return ctx;}
-function wake(){try{const c=get();if(c&&c.state!='running'&&c.resume)Promise.resolve(c.resume()).catch(()=>{});}catch(e){}}
+let idleT=0;function sleepNow(){clearTimeout(idleT);idleT=0;try{if(ctx&&ctx.state=='running'&&ctx.suspend)Promise.resolve(ctx.suspend()).catch(()=>{});}catch(e){}}
+function wake(){try{const c=get();if(c&&c.state!='running'&&c.resume)Promise.resolve(c.resume()).catch(()=>{});clearTimeout(idleT);idleT=setTimeout(sleepNow,5000);}catch(e){}}
 function play(n,a){if(!PREF.sound)return;api.log.push(n);api.args.push(a);try{const c=get();if(!c)return;wake();B[n](c,c.currentTime+0.01,master,...a);}catch(e){}}
 Object.keys(B).forEach(n=>{api[n]=(...a)=>play(n,a);});
-api.unlock=()=>{if(PREF.sound)wake();};
+api.unlock=()=>{if(PREF.sound)wake();};api.state=()=>ctx?ctx.state:'none';api.sleep=sleepNow;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sleepNow();});
 api.renderAll=(sr)=>{sr=sr||44100;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const seq=[['whoosh',.4],['shuffle',.4],['beep',.2,[880]],['beep',.2,[660]],['up',.25],['down',.25],['rattle',.7],['clack',.1],['ping',.25],['warp',.25],['thunk',.2],['boom',.7],['fanfare',.45],['ching',.8]];
 let T=.2;seq.forEach(x=>{T+=x[1]+.4;});const c=new OC(1,Math.ceil(T*sr),sr),m=chain(c);let t=.2;seq.forEach(x=>{B[x[0]](c,t,m,...(x[2]||[]));t+=x[1]+.4;});return c.startRendering().then(b=>({sr,data:b.getChannelData(0)}));};
 ['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>api.unlock(),{passive:true,capture:true}));
@@ -117,7 +119,7 @@ const clean=s=>(s||'').replace(/[<>&"'\\]/g,'').trim();
 function url(c){return IMG+MON[c.m]+'_'+c.pic+'.svg';}
 function lab(c){return c.g?'광':c.pic=='Tane'?'열끗':'띠';}
 function mkcards(){const d=[];for(let m=1;m<=10;m++){const g=[1,3,8].includes(m),y=[4,7,9].includes(m);d.push({m,g,y,pic:g?'Hikari':'Tane'});d.push({m,g:false,y:false,pic:m==8?'Tane':'Tanzaku'});}return d;}
-mkcards().forEach(c=>{const im=new Image();im.src=url(c);});
+let cardsLoaded=false,cardImgs=[];function preloadCards(){if(cardsLoaded)return;cardsLoaded=true;mkcards().forEach(c=>{const im=new Image();im.src=url(c);cardImgs.push(im);});}
 function mini(m,pic){return '<img src="'+IMG+MON[m]+'_'+pic+'.svg" alt="'+m+'월">';}
 function pair(a,b){return '<div style="display:flex;gap:3px;flex-shrink:0">'+a+b+'</div>';}
 function sec(t){return '<div style="font-size:14px;font-weight:600;margin:16px 0 4px">'+t+'</div>';}
@@ -256,7 +258,7 @@ function prefRow(){const sp='<path d="M4 9v6h4l5 4V5L8 9H4z"/>',ph='<rect x="7" 
 function togSnd(){PREF.sound=!PREF.sound;savePref();if(PREF.sound)SFX.tap();draw();}
 function togVib(){PREF.vib=!PREF.vib;savePref();if(PREF.vib)VIB(40);draw();}
 function homeHTML(){const im='style="width:34px;height:56px;object-fit:contain;display:block"';const v1='<span style="position:relative;display:block;width:60px;height:56px"><span style="position:absolute;left:0;top:0;width:34px;height:56px;transform:rotate(-6deg)">'+mini(3,'Hikari').replace('<img','<img '+im)+'</span><span style="position:absolute;left:24px;top:0;width:34px;height:56px;transform:rotate(6deg)">'+mini(8,'Hikari').replace('<img','<img '+im)+'</span></span>';const v2='<span style="display:flex;align-items:center;justify-content:center;width:64px;height:56px;border-radius:8px;background:var(--bg-neutral);color:var(--text-primary);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums">10.00</span>';return '<div style="margin-top:8px">'+prefRow()+gcard('seotda',v1,'섯다 내기','패 두 장으로 꼴찌를 가려요')+gcard('timing',v2,'10초 맞히기','목표 시간에 딱 맞춰 멈춰요')+gcard('roulette',mwheel(),'탈출 룰렛','맞히면 탈출, 끝까지 남으면 계산')+gcard('bomb',bombIco(),'업다운 폭탄 숫자','폭탄 숫자를 부르면 계산')+gcard('dice',diceIco(),'주사위 대결','주사위 세 개로 족보 겨루기')+gcard('plinko',plIco(),'핀볼 떨어뜨리기','계산 칸에 떨어지면 계산')+'</div>';}
-function pickGame(g){st.game=g;st.ph='setup';history.pushState({p:'setup'},'');draw();}
+function pickGame(g){if(g=='seotda')preloadCards();st.game=g;st.ph='setup';history.pushState({p:'setup'},'');draw();}
 function stopFx(){(st.tk||[]).forEach(clearTimeout);st.tk=[];clearTimeout(st.cht);st.cht=0;}
 function goHome(){clearTimeout(st.rt);st.rt=0;stopFx();if(st.info){st.info=false;$('game').style.display='block';$('info').innerHTML='';$('ibi').innerHTML=SVG_INFO;}cancelAnimationFrame(st.raf);op(0,false);op(1,false);st.cb=false;st.ph='home';draw();}
 window.addEventListener('popstate',()=>{if(st.info){toggleInfo();history.pushState({p:'setup'},'');return;}if(st.ph!=='home')goHome();});
@@ -560,6 +562,7 @@ pnew();}
 function pres(){const P=st.pl;$('title').textContent=nm(st.loser)+'님 계산대 앞으로';$('sub').textContent=P.hist.length+'판 만에 결판났어요.';
 $('res').innerHTML=P.hist.map(h=>'<div class="row" style="display:block"><div style="font-weight:600">'+h.round+'판 · 계산 칸 '+h.K+'개 <span style="font-weight:400;font-size:12px;color:var(--text-secondary)">('+h.pay.map(x=>x+1).join('·')+'번)</span></div><div style="font-size:13px;color:var(--text-secondary);margin-top:2px">'+h.res.map(r=>nm(r.i)+' <span style="color:'+(r.hit?'var(--text-danger);font-weight:600':'var(--text-success)')+'">'+(r.hit?'계산':'통과')+'</span> ('+(r.slot+1)+'번)').join(' · ')+'</div></div>').join('');$('acts').innerHTML=B('같은 멤버로 새 판','again()',1);}
 draw();
+if(('serviceWorker' in navigator)&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});});}
 </script>
 </body>
 </html>
