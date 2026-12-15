@@ -334,7 +334,7 @@ if(v)(PIPS[v]).forEach(p=>{h+='<circle cx="'+(20+16*(p%3))+'" cy="'+(20+16*Math.
 return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 72 72" aria-hidden="true" style="display:block">'+h+'</svg>';}
 /* 3D 주사위 — 원시 WebGL1, 캔버스 하나를 계속 재사용 */
 const D3=(()=>{
-const RR=.17,BB=.83,DUR=1050,XS=[-2.7,0,2.7],NV=[[0,1,0],[1,0,0],[0,0,1],[0,0,-1],[-1,0,0],[0,-1,0]];
+const RR=.17,BB=.83,DUR=1050,XS=[-3.5,0,3.5],NV=[[0,1,0],[1,0,0],[0,0,1],[0,0,-1],[-1,0,0],[0,-1,0]];
 const VS='attribute vec2 aP;void main(){gl_Position=vec4(aP,0.,1.);}';
 const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -412,7 +412,7 @@ gl.bindBuffer(34962,gl.createBuffer());gl.bufferData(34962,new Float32Array([-1,
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();bad=1;if(cv&&cv.isConnected&&st.game=='dice'&&st.ph!='droll')draw();});
 cv.addEventListener('webglcontextrestored',()=>{cv=gl=R=null;bad=0;if(st.game=='dice'&&/^d(turn|rolled|final)$/.test(st.ph)&&$('game').style.display!='none')draw();});
 addEventListener('resize',()=>{if(!bad&&cv&&cv.isConnected){size();upd(performance.now());render();}});}catch(e){bad=1;}}
-function size(){const w=cv.clientWidth||300,d=Math.min(window.devicePixelRatio||1,2),W=Math.round(w*d),H=Math.round(190*d);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H;}sc=Math.min(w/10.6,190/4.9)*d;}
+function size(){const w=cv.clientWidth||300,d=Math.min(window.devicePixelRatio||1,2),W=Math.round(w*d),H=Math.round(190*d);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H;}sc=Math.min(w/12.4,190/4.9)*d;}
 function upd(n){if(R){const el=n-R.t;let end=1;R.a.forEach(o=>{const u=Math.min(Math.max((el-o.dl)/DUR,0),1),e=1-Math.pow(1-u,4),p=P[o.j];
 p.q=qm(qa(o.H[0],0,o.H[2],6.2832*o.m*(1-e)),qm(qa(o.D[0],o.D[1],o.D[2],o.a*(1-e)),o.qF));
 const s=u<.55?u/.55:u<.83?(u-.55)/.28:(u-.83)/.17,hh=u<.55?1.4:u<.83?.5:.15,k=Math.max(0,1-u/.3);
@@ -438,9 +438,9 @@ function dcmp(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||
 function dname(d){const s=d.slice().sort((a,b)=>a-b),c=dscore(d);return c[0]==4?s[0]+' 트리플':c[0]==3?s.join('-')+' 스트레이트':c[0]==2?c[1]+' 페어':'합 '+c[1];}
 function dreset(){st.dice=[0,0,0];st.hold=[0,0,0];st.ri=[];}
 function dface(j,tap){return '<div'+(tap?' class="dc" role="button" aria-label="주사위 '+(j+1)+(st.hold[j]?' 고정됨':'')+'" onclick="dhold('+j+')" style="cursor:pointer"':' class="dc"')+'><div style="transform:'+(st.ri.includes(j)?'rotate('+(((st.an+j)%2)?7:-7)+'deg)':'none')+'">'+dsvg(st.dice[j],st.hold[j],72)+'</div><div style="font-size:12px;font-weight:600;color:var(--text-warning);text-align:center;height:18px;line-height:18px;margin-top:2px">'+(st.hold[j]?'고정':'')+'</div></div>';}
-function dcol(j,tap){return '<div class="dc"'+(tap?' role="button" aria-label="주사위 '+(j+1)+(st.hold[j]?' 고정됨':'')+'" onclick="dhold('+j+')"':'')+' style="position:absolute;top:0;bottom:0;left:'+(9.9+j*25.47).toFixed(2)+'%;width:25.47%;-webkit-tap-highlight-color:transparent'+(tap?';cursor:pointer':'')+'"><div style="position:absolute;left:0;right:0;bottom:0;font-size:12px;font-weight:600;color:var(--text-warning);text-align:center;height:18px;line-height:18px">'+(st.hold[j]?'고정':'')+'</div></div>';}
+function dcol(j,tap){return '<div class="dc"'+(tap?' role="button" aria-label="주사위 '+(j+1)+(st.hold[j]?' 고정됨':'')+'" onclick="dhold('+j+')"':'')+' style="position:absolute;top:0;bottom:0;left:'+(7.66+j*28.23).toFixed(2)+'%;width:28.23%;-webkit-tap-highlight-color:transparent'+(tap?';cursor:pointer':'')+'"><div style="position:absolute;left:0;right:0;bottom:0;font-size:12px;font-weight:600;color:var(--text-warning);text-align:center;height:18px;line-height:18px">'+(st.hold[j]?'고정':'')+'</div></div>';}
 function ddraw(ph){const T=$('title'),S=$('sub'),A=$('acts'),i=st.order[st.k],g=D3.ok();
-const dice=g?'<div id="d3" style="position:relative;height:210px;max-width:400px;margin:6px auto 0">'+[0,1,2].map(j=>dcol(j,ph=='drolled')).join('')+'</div>':'<div style="display:flex;gap:14px;justify-content:center;margin:14px 0 4px">'+[0,1,2].map(j=>dface(j,ph=='drolled')).join('')+'</div>';
+const dice=g?'<div id="d3" style="position:relative;height:210px;margin:6px -12px 0">'+[0,1,2].map(j=>dcol(j,ph=='drolled')).join('')+'</div>':'<div style="display:flex;gap:14px;justify-content:center;margin:14px 0 4px">'+[0,1,2].map(j=>dface(j,ph=='drolled')).join('')+'</div>';
 const hn=ph=='dturn'||ph=='droll'?'<div style="font-size:26px;min-height:36px"> </div>':'<div style="font-size:26px;font-weight:600;text-align:center;min-height:36px;line-height:36px">'+dname(st.dice)+'</div>';
 const err='<div id="derr" style="font-size:13px;color:var(--text-danger);min-height:20px;text-align:center;margin-top:4px"></div>';
 $('res').innerHTML=dice+hn+err;if(g)D3.mount($('d3'),st.dice,st.hold,ph);
