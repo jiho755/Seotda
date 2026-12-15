@@ -410,7 +410,7 @@ cv.onpointermove=e=>{const P=st.pl;if(st.ph!='pplace'||!P.drag)return;pmove(P.dr
 cv.onpointerup=cv.onpointercancel=e=>{if(st.pl)st.pl.drag=null;};}
 function pdraw(ph){const T=$('title'),S=$('sub'),A=$('acts'),P=st.pl;if(ph=='result'){pres();return;}
 $('res').innerHTML='<canvas id="pc" role="img" aria-label="핀볼 판" style="display:block;width:100%;max-width:340px;aspect-ratio:340/420;margin:8px auto 0;touch-action:none"></canvas>';pbind();
-if(ph=='pplace'){T.textContent='공 위치를 정하세요';S.innerHTML=(P.note?P.note+'<br>':'')+'각자 자기 공을 끌어다 놓고 다 같이 떨어뜨려요. (계산 칸 '+P.K+'개)';A.innerHTML='<button id="pdb" onclick="pdrop()" style="min-width:180px;height:56px;font-size:18px;background:var(--fill-primary);color:var(--on-primary);border-color:transparent">다 같이 떨어뜨리기</button>';pcanvas();}
+if(ph=='pplace'){T.textContent='공 위치를 정하세요';S.innerHTML=(P.note?P.note+'<br>':'')+'자기 공을 끌어다 놓으세요 · 계산 칸 '+P.K+'개';A.innerHTML='<button id="pdb" onclick="pdrop()" style="min-width:180px;height:56px;font-size:18px;background:var(--fill-primary);color:var(--on-primary);border-color:transparent">다 같이 떨어뜨리기</button>';pcanvas();}
 else if(ph=='pcount'){T.textContent='준비…';S.textContent='';A.innerHTML='';pcanvas();st.raf=requestAnimationFrame(ptick);}
 else if(ph=='pfall'){T.textContent='떨어지는 중…';S.textContent='';A.innerHTML='';pcanvas();P.last=performance.now();st.raf=requestAnimationFrame(ptick);}
 else{const h=P.hist[P.hist.length-1],hit=h.res.filter(r=>r.hit);T.textContent=hit.length==1?nm(hit[0].i)+'님이 계산 칸!':hit.length>1?'계산 칸에 '+hit.length+'명!':'아무도 안 들어갔어요';S.textContent='계산 칸 '+P.K+'개';A.innerHTML=B(hit.length==1?'결과 보기':hit.length>1?'그 사람들끼리 다시':'다음 판','pnext()',1);pcanvas();}}
