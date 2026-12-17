@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -13,6 +14,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -39,6 +43,7 @@ public class MainActivity extends Activity {
     }
 
     private WebView webView;
+    private FrameLayout root;
     private boolean fellBack = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable timeoutRunnable = new Runnable() {
@@ -52,11 +57,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        Window window = getWindow();
-        window.setStatusBarColor(BG);
-        if (Build.VERSION.SDK_INT >= 23) {
-            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        }
+        setupWindow();
 
         webView = new WebView(this);
         webView.setBackgroundColor(BG);
@@ -66,7 +67,12 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setMediaPlaybackRequiresUserGesture(false);
         webView.setWebViewClient(new AppClient());
-        setContentView(webView);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(BG);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        applyInsets();
 
         if (isOnline()) {
             webView.loadUrl(REMOTE_URL);
@@ -75,6 +81,57 @@ public class MainActivity extends Activity {
             fellBack = true;
             webView.loadUrl(LOCAL_URL);
         }
+    }
+
+    // 에지투에지(안드로이드 15+ 강제)를 모든 버전에서 같은 방식으로 처리: 시스템 바 영역을 패딩으로 비워 둔다.
+    @SuppressWarnings("deprecation")
+    private void setupWindow() {
+        Window window = getWindow();
+        window.setBackgroundDrawable(new ColorDrawable(BG));
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+            WindowInsetsController c = window.getInsetsController();
+            if (c != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance(mask, mask);
+            }
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            if (Build.VERSION.SDK_INT >= 23) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            window.getDecorView().setSystemUiVisibility(flags);
+        }
+        if (Build.VERSION.SDK_INT < 35) {
+            // 35 이상에서는 바 색이 무시되고 투명이라 뒤의 배경색(BG)이 그대로 보인다.
+            window.setStatusBarColor(BG);
+            window.setNavigationBarColor(BG);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyInsets() {
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                int l, t, r, b;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets in = insets.getInsets(
+                            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                    l = in.left; t = in.top; r = in.right; b = in.bottom;
+                } else {
+                    l = insets.getSystemWindowInsetLeft();
+                    t = insets.getSystemWindowInsetTop();
+                    r = insets.getSystemWindowInsetRight();
+                    b = insets.getSystemWindowInsetBottom();
+                }
+                v.setPadding(l, t, r, b);
+                return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
+            }
+        });
+        root.requestApplyInsets();
     }
 
     private boolean isOnline() {

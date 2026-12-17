@@ -1,4 +1,4 @@
-name: Build 섯다 APK
+name: Build 섯다 APK / Play AAB
 
 on:
   push:
@@ -16,6 +16,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      PLAY_KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+      PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+      PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+      PLAY_KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,22 +32,39 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.13'
 
-      - name: Build signed release APK
-        env:
-          VERSION_CODE: ${{ github.run_number }}
-        run: gradle -p android assembleRelease --no-daemon --stacktrace
+      - name: Prepare Play upload key
+        id: playkey
+        run: |
+          if [ -n "$PLAY_KEYSTORE_BASE64" ] && [ -n "$PLAY_KEYSTORE_PASSWORD" ] && [ -n "$PLAY_KEY_ALIAS" ] && [ -n "$PLAY_KEY_PASSWORD" ]; then
+            mkdir -p "$RUNNER_TEMP/keys"
+            echo "$PLAY_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/upload.p12"
+            echo "PLAY_KEYSTORE_FILE=$RUNNER_TEMP/keys/upload.p12" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Collect APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk seotda.apk
+      - name: Build side APK + play AAB
+        run: gradle -p android assembleSideRelease bundlePlayRelease --no-daemon --stacktrace
+
+      - name: Collect outputs
+        run: |
+          cp android/app/build/outputs/apk/side/release/app-side-release.apk seotda.apk
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab nadossollae-play.aab
 
       - uses: actions/upload-artifact@v4
         with:
           name: seotda-apk
           path: seotda.apk
 
-      - name: Publish GitHub Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nadossollae-play-aab
+          path: nadossollae-play.aab
+
+      - name: Publish GitHub Release (APK)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -52,3 +75,25 @@ jobs:
 
           설치 방법: seotda.apk 다운로드 → 설치 허용(출처를 알 수 없는 앱) → 설치
           업데이트: 같은 방법으로 새 APK를 받아 덮어쓰기 설치하면 됩니다."
+
+      - name: Publish GitHub Release (Play AAB)
+        if: steps.playkey.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete play-aab-latest --yes --cleanup-tag || true
+          gh release create play-aab-latest nadossollae-play.aab \
+            --title "나도쏠래 Play 업로드용 AAB (최신)" \
+            --notes "빌드 번호: ${{ github.run_number }} (버전 1.0.${{ github.run_number }})
+          패키지: com.jiho755.nadossollae
+
+          구글 플레이 Console에 업로드하기 위한 서명된 앱 번들(AAB)입니다. 직접 설치용이 아닙니다.
+          Play Console → 앱 → 테스트 또는 프로덕션 → 새 버전 만들기 → nadossollae-play.aab 업로드"
+
+      - name: Summary
+        run: |
+          if [ "${{ steps.playkey.outputs.signed }}" = "true" ]; then
+            echo "Play AAB: 업로드 키로 서명됨 (release play-aab-latest 에 첨부)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Play AAB: unsigned (PLAY_* secrets 없음) - 아티팩트 nadossollae-play-aab 로만 업로드" >> "$GITHUB_STEP_SUMMARY"
+          fi

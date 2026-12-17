@@ -2,34 +2,63 @@ plugins {
     id 'com.android.application'
 }
 
+def hasPlayKey = System.getenv('PLAY_KEYSTORE_FILE') && System.getenv('PLAY_KEYSTORE_PASSWORD') &&
+        System.getenv('PLAY_KEY_ALIAS') && System.getenv('PLAY_KEY_PASSWORD')
 def appVersionCode = (System.getenv('VERSION_CODE') ?: '1').toInteger()
 
 android {
     namespace 'io.github.jiho755.seotda'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
-        applicationId 'io.github.jiho755.seotda'
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode appVersionCode
         versionName '1.0.' + appVersionCode
     }
 
     signingConfigs {
-        release {
+        // 사이드로드용(저장소에 포함된 키): 기존 설치본 업데이트 호환 유지
+        sideload {
             storeFile file('../keystore/cheolttara-sideload.jks')
             storeType 'pkcs12'
             storePassword 'cheolttara'
             keyAlias 'cheolttara'
             keyPassword 'cheolttara'
         }
+        // 플레이 업로드 키: 환경변수가 있을 때만 사용(저장소에 두지 않음)
+        if (hasPlayKey) {
+            play {
+                storeFile file(System.getenv('PLAY_KEYSTORE_FILE'))
+                storeType 'pkcs12'
+                storePassword System.getenv('PLAY_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('PLAY_KEY_ALIAS')
+                keyPassword System.getenv('PLAY_KEY_PASSWORD')
+            }
+        }
+    }
+
+    flavorDimensions 'dist'
+    productFlavors {
+        // side: 직접 설치(사이드로드)용 APK
+        side {
+            dimension 'dist'
+            applicationId 'io.github.jiho755.seotda'
+            signingConfig signingConfigs.sideload
+        }
+        // play: 구글 플레이 업로드용 AAB (키가 없으면 서명 없이 빌드)
+        play {
+            dimension 'dist'
+            applicationId 'com.jiho755.nadossollae'
+            if (hasPlayKey) {
+                signingConfig signingConfigs.play
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
         }
     }
 
