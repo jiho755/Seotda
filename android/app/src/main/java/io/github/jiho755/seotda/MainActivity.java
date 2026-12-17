@@ -387,6 +387,22 @@ public class MainActivity extends Activity {
             }
         }
 
+        // 웹 화면 엔진(렌더러)이 죽으면 기본 동작은 앱 종료: 기록을 남기고 오류 화면으로 다시 시작한다.
+        @Override
+        public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+            boolean crashed = false;
+            try { crashed = detail != null && detail.didCrash(); } catch (Throwable ignored) { }
+            saveReport("last", new RuntimeException("WebView renderer gone (didCrash=" + crashed + ")"));
+            try {
+                if (root != null) root.removeView(view);
+                view.destroy();
+            } catch (Throwable ignored) { }
+            webView = null;
+            handler.removeCallbacks(timeoutRunnable);
+            recreate();
+            return true;
+        }
+
         @Override
         public void onPageFinished(WebView view, String url) {
             if (isRemote(url)) {
