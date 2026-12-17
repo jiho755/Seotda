@@ -26,7 +26,7 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private static final int BG = Color.parseColor("#F3F1EC");
-    private static final String REMOTE_URL = "https://jiho755.github.io/Seotda/";
+    private static final String REMOTE_URL = "https://jiho755.github.io/nadossollae/";
     private static final String LOCAL_URL = "file:///android_asset/index.html";
     private static final String LOCAL_PREFIX = "file:///android_asset/";
     private static final String REMOTE_HOST = "jiho755.github.io";

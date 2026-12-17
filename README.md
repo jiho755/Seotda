@@ -46,18 +46,18 @@
 
 - 빌드 종류(product flavor): `side`(직접 설치용 APK, 기존 앱 id `io.github.jiho755.seotda`, 저장소 내 사이드로드 키로 서명)와 `play`(구글 플레이용 AAB, 앱 id `com.jiho755.nadossollae`). 앱 이름은 둘 다 "나도쏠래"이고, 버전 코드는 둘 다 Actions 실행 번호입니다.
 - 대상 SDK는 Android 16(API 36), 최소 SDK 24입니다. 화면은 에지투에지로 그리고 상태바·내비게이션바 영역은 비워 둡니다.
-- AAB는 GitHub Actions(`Build 섯다 APK / Play AAB`)가 만듭니다. 아티팩트 `nadossollae-play-aab`에 올라가고, 서명 키가 등록되어 있으면 릴리스 [play-aab-latest](https://github.com/jiho755/Seotda/releases/tag/play-aab-latest)에도 첨부됩니다. 키가 없으면 서명 없는 AAB만 아티팩트로 올라갑니다(side APK 빌드에는 영향 없음).
+- AAB는 GitHub Actions(`Build 섯다 APK / Play AAB`)가 만듭니다. 아티팩트 `nadossollae-play-aab`에 올라가고, 서명 키가 등록되어 있으면 릴리스 [play-aab-latest](https://github.com/jiho755/nadossollae/releases/tag/play-aab-latest)에도 첨부됩니다. 키가 없으면 서명 없는 AAB만 아티팩트로 올라갑니다(side APK 빌드에는 영향 없음).
 - 저장소 시크릿(Settings → Secrets and variables → Actions)에 `PLAY_KEYSTORE_BASE64`(업로드 키스토어 파일을 base64로 인코딩), `PLAY_KEYSTORE_PASSWORD`, `PLAY_KEY_ALIAS`, `PLAY_KEY_PASSWORD`를 등록하면 AAB가 업로드 키로 서명됩니다. 키스토어 파일은 저장소에 올리지 않습니다.
-- 개인정보처리방침: https://jiho755.github.io/Seotda/privacy.html (앱 홈 화면 맨 아래 링크에서도 열립니다.)
+- 개인정보처리방침: https://jiho755.github.io/nadossollae/privacy.html (앱 홈 화면 맨 아래 링크에서도 열립니다.)
 
 ## 다운로드
 
-- 안드로이드 APK: https://github.com/jiho755/Seotda/releases/tag/seotda-apk-latest
-- 웹 버전: https://jiho755.github.io/Seotda/
+- 안드로이드 APK: https://github.com/jiho755/nadossollae/releases/tag/seotda-apk-latest
+- 웹 버전: https://jiho755.github.io/nadossollae/
 
 ## 업데이트 방식
 
-- 앱은 인터넷에 연결되어 있으면 웹 버전(https://jiho755.github.io/Seotda/)의 최신 게임을 불러옵니다. 그래서 main에 올린 게임 변경 사항은 앱을 다시 설치하지 않아도 반영됩니다. (GitHub Pages 캐시 때문에 약 10분 정도 걸릴 수 있습니다.)
+- 앱은 인터넷에 연결되어 있으면 웹 버전(https://jiho755.github.io/nadossollae/)의 최신 게임을 불러옵니다. 그래서 main에 올린 게임 변경 사항은 앱을 다시 설치하지 않아도 반영됩니다. (GitHub Pages 캐시 때문에 약 10분 정도 걸릴 수 있습니다.)
 - 오프라인이거나 사이트에 접속할 수 없으면 앱에 포함된 버전이 열립니다.
 - APK 재설치는 앱 자체를 바꿀 때(이름, 아이콘, 네이티브 코드)만 필요합니다.
 
