@@ -1,7 +1,22 @@
 package io.github.jiho755.seotda;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -53,26 +68,237 @@ public class MainActivity extends Activity {
         }
     };
 
+    private static boolean handlerInstalled = false;
+
+    private String buildReport(String kind, Throwable t) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            sb.append("[").append(kind).append("] ")
+                    .append(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", java.util.Locale.US)
+                            .format(new java.util.Date())).append("\n");
+        } catch (Throwable ignored) {
+        }
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            long code = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+            sb.append("app: ").append(getPackageName()).append(" ").append(pi.versionName)
+                    .append(" (").append(code).append(")\n");
+        } catch (Throwable ignored) {
+            sb.append("app: unknown\n");
+        }
+        try {
+            sb.append("device: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n");
+            sb.append("android: ").append(Build.VERSION.RELEASE).append(" (SDK ")
+                    .append(Build.VERSION.SDK_INT).append(")\n");
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                PackageInfo w = WebView.getCurrentWebViewPackage();
+                sb.append("webview: ").append(w == null ? "none" : w.packageName + " " + w.versionName).append("\n");
+            }
+        } catch (Throwable ignored) {
+            sb.append("webview: unknown\n");
+        }
+        try {
+            StringWriter sw = new StringWriter();
+            PrintWriter pw = new PrintWriter(sw);
+            t.printStackTrace(pw);
+            pw.flush();
+            sb.append("\n").append(sw.toString());
+        } catch (Throwable ignored) {
+        }
+        return sb.toString();
+    }
+
+    private void saveReport(String key, Throwable t) {
+        try {
+            getSharedPreferences("crash", MODE_PRIVATE).edit().putString(key, buildReport(key, t)).commit();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void installCrashHandler() {
+        if (handlerInstalled) return;
+        handlerInstalled = true;
+        try {
+            final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+            final Context app = getApplicationContext();
+            Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+                @Override
+                public void uncaughtException(Thread thread, Throwable ex) {
+                    try {
+                        String r = buildReport("fatal", ex);
+                        app.getSharedPreferences("crash", MODE_PRIVATE).edit().putString("last", r).commit();
+                    } catch (Throwable ignored) {
+                    }
+                    if (prev != null) {
+                        prev.uncaughtException(thread, ex);
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void showCrashScreen(String header, String report) {
+        final StringBuilder sb = new StringBuilder();
+        if (header != null) sb.append(header).append("\n\n");
+        sb.append(report);
+        try {
+            String nf = getSharedPreferences("crash", MODE_PRIVATE).getString("nonfatal", null);
+            if (nf != null) sb.append("\n\n--- non-fatal ---\n").append(nf);
+        } catch (Throwable ignored) {
+        }
+        final String text = sb.toString();
+        float d = getResources().getDisplayMetrics().density;
+        int p = (int) (16 * d);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setBackgroundColor(BG);
+        col.setPadding(p, p, p, p);
+
+        TextView title = new TextView(this);
+        title.setText("앱이 예기치 않게 종료됐어요");
+        title.setTextSize(20);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(Color.parseColor("#222222"));
+        col.addView(title);
+
+        TextView sub = new TextView(this);
+        sub.setText("아래 내용을 캡처해서 보내 주세요.");
+        sub.setTextSize(14);
+        sub.setTextColor(Color.parseColor("#555555"));
+        sub.setPadding(0, p / 2, 0, p / 2);
+        col.addView(sub);
+
+        ScrollView sv = new ScrollView(this);
+        TextView body = new TextView(this);
+        body.setText(text);
+        body.setTypeface(Typeface.MONOSPACE);
+        body.setTextSize(11);
+        body.setTextColor(Color.parseColor("#222222"));
+        body.setTextIsSelectable(true);
+        sv.addView(body);
+        col.addView(sv, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        row.setPadding(0, p / 2, 0, 0);
+        Button copy = new Button(this);
+        copy.setText("복사");
+        copy.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(ClipData.newPlainText("crash", text));
+                    Toast.makeText(MainActivity.this, "복사했어요", Toast.LENGTH_SHORT).show();
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+        Button restart = new Button(this);
+        restart.setText("다시 시작");
+        restart.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    getSharedPreferences("crash", MODE_PRIVATE).edit().clear().commit();
+                } catch (Throwable ignored) {
+                }
+                recreate();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        row.addView(copy, lp);
+        row.addView(restart, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        col.addView(row);
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(BG);
+        root.addView(col, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        try {
+            applyInsets();
+        } catch (Throwable t) {
+            saveReport("nonfatal", t);
+        }
+    }
+
+    private void registerBackCallback() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, new OnBackInvokedCallback() {
+                        @Override
+                        public void onBackInvoked() {
+                            if (webView != null && webView.canGoBack()) {
+                                webView.goBack();
+                            } else {
+                                finish();
+                            }
+                        }
+                    });
+        } catch (Throwable t) {
+            saveReport("nonfatal", t);
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        installCrashHandler();
         super.onCreate(savedInstanceState);
 
-        setupWindow();
+        try {
+            setupWindow();
+        } catch (Throwable t) {
+            saveReport("nonfatal", t);
+        }
 
-        webView = new WebView(this);
-        webView.setBackgroundColor(BG);
-        WebSettings s = webView.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setMediaPlaybackRequiresUserGesture(false);
-        webView.setWebViewClient(new AppClient());
+        String saved = null;
+        try {
+            saved = getSharedPreferences("crash", MODE_PRIVATE).getString("last", null);
+        } catch (Throwable ignored) {
+        }
+        if (saved != null) {
+            showCrashScreen(null, saved);
+            return;
+        }
+
+        try {
+            webView = new WebView(this);
+            webView.setBackgroundColor(BG);
+            WebSettings s = webView.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setCacheMode(WebSettings.LOAD_DEFAULT);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            webView.setWebViewClient(new AppClient());
+        } catch (Throwable t) {
+            webView = null;
+            saveReport("last", t);
+            showCrashScreen("WebView를 불러올 수 없어요. Play 스토어에서 'Android System WebView'를 업데이트해 주세요.",
+                    buildReport("last", t));
+            return;
+        }
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
-        applyInsets();
+        try {
+            applyInsets();
+        } catch (Throwable t) {
+            saveReport("nonfatal", t);
+        }
+        registerBackCallback();
 
         if (isOnline()) {
             webView.loadUrl(REMOTE_URL);
